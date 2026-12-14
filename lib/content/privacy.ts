@@ -53,8 +53,26 @@ export const sections = [
     body: "You have the right to access, correct, or request deletion of your personal information. Requests can be made by contacting Portal via the information below.",
   },
   {
-    heading: "8. Cookies and Tracking",
-    body: "We use cookies and similar technologies to improve user experience, analyze usage, and personalize content. You may manage cookie preferences through your browser settings.",
+    // Must match what Google Tag Manager actually loads (docs/tracking.md).
+    // Updated 2026-12-14 for GTM, GA4 and Google Ads conversion tracking.
+    heading: "8. Cookies and Analytics",
+    body: "We use Google Tag Manager, Google Analytics and Google Ads to understand how visitors use this website and to measure our advertising. These services set cookies and collect information about your visit: the pages you view, how you arrived (for example, from another website or by clicking a Google ad), your device and browser type, your approximate location based on your IP address, and actions such as sending a form, starting a chat, or tapping our phone number or email address. They never receive what you type into our forms or chat.",
+    linksIntro: "Google processes this information under its own privacy policy. You can read more or opt out here:",
+    links: [
+      {
+        label: "How Google uses information from sites that use its services",
+        href: "https://policies.google.com/technologies/partner-sites",
+      },
+      {
+        label: "Google's Ad Settings (manage ad personalisation)",
+        href: "https://adssettings.google.com",
+      },
+      {
+        label: "Google Analytics opt-out browser add-on",
+        href: "https://tools.google.com/dlpage/gaoptout",
+      },
+    ],
+    note: "You can also block or delete cookies in your browser settings; the site still works without them.",
   },
   {
     heading: "9. Changes to Privacy Policy",

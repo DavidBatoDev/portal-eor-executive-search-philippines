@@ -10,11 +10,26 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacy",
 });
 
+/**
+ * UPDATED 2026-12-14: Google Tag Manager, Google Analytics 4 and Google Ads
+ * conversion tracking added for advertising (app/layout.tsx, lib/analytics.ts,
+ * docs/tracking.md). Section 8, "Cookies and Analytics" (lib/content/privacy.ts),
+ * discloses them, as the Google Analytics and Google Ads terms require. Events
+ * never carry form or chat contents. Update this page, and LAST_UPDATED, the
+ * day a new tag, event parameter or vendor is added in GTM.
+ */
+const LAST_UPDATED = "December 14, 2026";
+
 export default function PrivacyPage() {
   return (
     <>
       <main>
-        <LegalSection hero={hero} sections={sections} contactInfo={contactInfo} />
+        <LegalSection
+          hero={hero}
+          sections={sections}
+          contactInfo={contactInfo}
+          updated={LAST_UPDATED}
+        />
       </main>
       <Footer />
     </>

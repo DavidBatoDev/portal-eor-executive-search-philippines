@@ -6,6 +6,12 @@ type LegalSectionItem = {
   heading: string;
   body: string;
   list?: string[];
+  /** Optional paragraph introducing `links`. */
+  linksIntro?: string;
+  /** External links, listed after the body (and list). */
+  links?: { label: string; href: string }[];
+  /** Optional closing paragraph. */
+  note?: string;
 };
 
 type ContactInfo = {
@@ -21,10 +27,13 @@ export function LegalSection({
   hero,
   sections,
   contactInfo,
+  updated,
 }: {
   hero: { eyebrow: string; heading: string; lead: string };
   sections: LegalSectionItem[];
   contactInfo: ContactInfo;
+  /** "Last updated" date, shown under the lead. */
+  updated?: string;
 }) {
   return (
     <section className="relative bg-cream py-[clamp(5rem,4rem+6vw,9rem)]">
@@ -33,6 +42,9 @@ export function LegalSection({
           <Eyebrow className="mb-[1.1rem]">{hero.eyebrow}</Eyebrow>
           <h1>{hero.heading}</h1>
           <p className="lead mt-5">{hero.lead}</p>
+          {updated && (
+            <p className="mt-4 text-[.9rem] text-body/75">Last updated: {updated}</p>
+          )}
         </div>
 
         <div className="mt-12 max-w-[70ch] space-y-10">
@@ -50,6 +62,25 @@ export function LegalSection({
                   ))}
                 </ul>
               )}
+              {s.linksIntro && <p className="mt-3 leading-[1.75] text-body">{s.linksIntro}</p>}
+              {s.links && (
+                <ul className="mt-3 space-y-2">
+                  {s.links.map((link) => (
+                    <li key={link.href} className="flex gap-3 leading-[1.75] text-body">
+                      <span className="mt-[.65em] h-1.5 w-1.5 flex-none rounded-full bg-gold" />
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-navy underline decoration-gold/60 underline-offset-2 transition-colors hover:text-gold-deep"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {s.note && <p className="mt-3 leading-[1.75] text-body">{s.note}</p>}
             </div>
           ))}
 

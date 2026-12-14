@@ -8,6 +8,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Icon } from "@/components/ui/Icon";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { RingWatermark } from "@/components/ui/RingWatermark";
+import { track } from "@/lib/analytics";
 
 const fieldClass =
   "w-full rounded-md border border-[#e9dfc9] bg-cream px-4 py-3 font-body text-[.98rem] text-charcoal outline-none transition-[border-color,box-shadow] placeholder:text-body/55 focus:border-gold/60 focus:shadow-[0_0_0_3px_rgba(217,164,55,.14)]";
@@ -62,6 +63,11 @@ export function InquiryForm({
   const [sent, setSent] = useState(false);
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    // NOTE: this form does not send its contents anywhere yet and has no
+    // validation (so no form_error path). Wire it to an API route, and move
+    // this call after a successful response, before mounting it on a page:
+    // otherwise every click on "Submit Inquiry" counts as a Google Ads lead.
+    track("generate_lead", { form_name: "inquiry", form_id: id });
     setSent(true);
   }
 
