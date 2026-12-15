@@ -27,8 +27,17 @@ declare global {
   }
 }
 
+/**
+ * Every parameter GTM maps onto a GA4 event. GTM's data layer keeps the last value
+ * pushed for each key, so an event that leaves one out would inherit it from the
+ * event before (a lead after a failed submit would carry error_type). Each push
+ * clears them all first.
+ */
+const EVENT_PARAMS = ["form_name", "method", "error_type", "job_title", "job_brand", "from_listing", "link_url"] as const;
+const CLEARED = Object.fromEntries(EVENT_PARAMS.map((key) => [key, undefined]));
+
 export function track(event: TrackEvent, params: TrackParams = {}) {
   if (typeof window === "undefined") return;
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event, site_brand: SITE_NAME, ...params });
+  window.dataLayer.push({ event, site_brand: SITE_NAME, ...CLEARED, ...params });
 }
