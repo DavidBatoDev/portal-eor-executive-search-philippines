@@ -11,7 +11,7 @@ The site code never talks to GA4 or Ads directly. It pushes events to `window.da
 
 | Site | GTM container | GA4 property |
 |---|---|---|
-| www.e-portal.global | `GTM-5BC2KM4X` | `G-XXXXXXXXXX` (fill in) |
+| www.e-portal.global | `GTM-5BC2KM4X` | `G-3HPLRF24YM` |
 
 ## Events
 
