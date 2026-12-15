@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Container } from "@/components/layout/Container";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
@@ -13,6 +13,7 @@ import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormSuccess } from "@/components/forms/FormSuccess";
 import { FormError } from "@/components/forms/FormError";
 import { useFormState } from "@/hooks/useFormState";
+import { track } from "@/lib/analytics";
 import {
   required,
   email,
@@ -40,6 +41,8 @@ const RULES: Rules = {
   time: [required("Please choose a time.")],
 };
 
+const subscribeNever = () => () => {};
+
 export function BookingForm() {
   const {
     values,
@@ -54,22 +57,33 @@ export function BookingForm() {
   } = useFormState({
     initial: INITIAL,
     rules: RULES,
+    onInvalid: () =>
+      track("form_error", { form_name: "book_a_meeting", error_type: "validation" }),
     onSubmit: async (values) => {
       const res = await fetch("/api/book-a-meeting", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
+      }).catch((err) => {
+        track("form_error", { form_name: "book_a_meeting", error_type: "network" });
+        throw err;
       });
       if (!res.ok) {
+        track("form_error", {
+          form_name: "book_a_meeting",
+          error_type: "send_failed",
+          status: res.status,
+        });
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error ?? "We couldn't submit your meeting request. Please try again.");
       }
+      track("book_meeting", { form_name: "book_a_meeting" });
     },
   });
 
-  // Floor the date picker at today, set after mount to avoid hydration mismatch.
-  const [minDate, setMinDate] = useState<string | undefined>(undefined);
-  useEffect(() => setMinDate(todayISO()), []);
+  // Floor the date picker at today. Undefined on the server and during
+  // hydration, today's date on the client, so there is no hydration mismatch.
+  const minDate = useSyncExternalStore(subscribeNever, todayISO, () => undefined);
 
   return (
     <section id="schedule" className="bg-white py-[clamp(4rem,3rem+4vw,7rem)]">

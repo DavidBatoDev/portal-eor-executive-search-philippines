@@ -19,10 +19,13 @@ export function useFormState({
   initial,
   rules,
   onSubmit,
+  onInvalid,
 }: {
   initial: Values;
   rules: Rules;
   onSubmit: (values: Values) => Promise<void> | void;
+  /** Called with the failing field names when a submit is blocked by validation. */
+  onInvalid?: (fields: string[]) => void;
 }) {
   const [values, setValues] = useState<Values>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -66,6 +69,7 @@ export function useFormState({
     setErrors(all);
     const firstInvalid = Object.keys(all)[0];
     if (firstInvalid) {
+      onInvalid?.(Object.keys(all));
       const el = formRef.current?.querySelector<HTMLElement>(
         `#${CSS.escape(firstInvalid)}`
       );

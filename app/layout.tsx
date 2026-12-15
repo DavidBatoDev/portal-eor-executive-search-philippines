@@ -4,6 +4,7 @@ import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
 import { Nav } from "@/components/layout/Nav";
 import { SmoothAnchors } from "@/components/layout/SmoothAnchors";
+import { LinkClickTracker } from "@/components/layout/LinkClickTracker";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import {
   SITE_URL,
@@ -13,6 +14,9 @@ import {
   KEYWORDS,
   siteJsonLd,
 } from "@/lib/seo";
+
+/** Tracking (docs/tracking.md). Inlined at build time; unset locally and in previews, so they send nothing. */
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -88,13 +92,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${manrope.variable} ${inter.variable}`}>
-      <GoogleTagManager gtmId="GTM-5BC2KM4X" />
+      {GTM_ID && <GoogleTagManager gtmId={GTM_ID} />}
       <body className="font-body text-body antialiased text-[17px] leading-[1.7]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd()) }}
         />
         <SmoothAnchors />
+        <LinkClickTracker />
         <Nav />
         {children}
         {/* No global <Footer> here: inner service pages omit it (§6).

@@ -13,6 +13,7 @@ import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormSuccess } from "@/components/forms/FormSuccess";
 import { FormError } from "@/components/forms/FormError";
 import { useFormState } from "@/hooks/useFormState";
+import { track } from "@/lib/analytics";
 import { required, email, phPhone, type Rules } from "@/lib/forms/validation";
 import { contact, form, SERVICE_OPTIONS } from "@/lib/content/contact";
 
@@ -87,16 +88,26 @@ export function ContactSection() {
   } = useFormState({
     initial: INITIAL,
     rules: RULES,
+    onInvalid: () => track("form_error", { form_name: "contact", error_type: "validation" }),
     onSubmit: async (values) => {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
+      }).catch((err) => {
+        track("form_error", { form_name: "contact", error_type: "network" });
+        throw err;
       });
       if (!res.ok) {
+        track("form_error", { form_name: "contact", error_type: "send_failed", status: res.status });
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error ?? "We couldn't submit your inquiry. Please try again.");
       }
+      // The chosen service only (a fixed option), never what the visitor typed.
+      track("generate_lead", {
+        form_name: "contact",
+        service: SERVICE_OPTIONS.includes(values.service) ? values.service : undefined,
+      });
     },
   });
 

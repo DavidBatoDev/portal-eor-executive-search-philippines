@@ -7,6 +7,20 @@ import { LogoMark } from "@/components/ui/LogoMark";
 import { Icon } from "@/components/ui/Icon";
 import { footer } from "@/lib/content/home";
 import { cx } from "@/lib/cx";
+import { track } from "@/lib/analytics";
+
+/** sessionStorage flag: chat_start fires once per browser session, not per message or page. */
+const CHAT_STARTED_KEY = "portal-chat-started";
+
+function trackChatStart() {
+  try {
+    if (sessionStorage.getItem(CHAT_STARTED_KEY)) return;
+    sessionStorage.setItem(CHAT_STARTED_KEY, "1");
+  } catch {
+    // Storage blocked: report anyway. Callers only get here while the chat is empty.
+  }
+  track("chat_start", { form_name: "chat" });
+}
 
 const GREETING =
   "Hi! I'm Portal's assistant. Ask me about our workforce services, the team, or how we can help you hire in the Philippines.";
@@ -38,6 +52,11 @@ export function ChatWidget() {
     if (open) inputRef.current?.focus();
   }, [open]);
 
+  // Report a failed reply (never the message text).
+  useEffect(() => {
+    if (error) track("form_error", { form_name: "chat", error_type: "send_failed" });
+  }, [error]);
+
   // Esc to close.
   useEffect(() => {
     if (!open) return;
@@ -49,6 +68,7 @@ export function ChatWidget() {
   function submit(text: string) {
     const t = text.trim();
     if (!t || busy) return;
+    if (!messages.some((m) => m.role === "user")) trackChatStart();
     sendMessage({ text: t });
     setInput("");
   }
